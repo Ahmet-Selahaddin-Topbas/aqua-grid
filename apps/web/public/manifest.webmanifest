@@ -1,0 +1,9 @@
+{
+  "name": "AQUA-GRID Decision Support",
+  "short_name": "AQUA-GRID",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f2a3d",
+  "icons": [{ "src": "/icon.png", "sizes": "128x128", "type": "image/png", "purpose": "any" }]
+}

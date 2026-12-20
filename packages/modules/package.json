@@ -1,0 +1,8 @@
+{
+  "name": "@aqua-grid/modules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {"@aqua-grid/domain": "0.1.0", "@aqua-grid/validation": "0.1.0"}
+}

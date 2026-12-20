@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or refer to this work, please cite it as below."
+title: "AQUA-GRID: a deterministic, auditable decision-support system for sea-cage aquaculture"
+type: software
+version: 0.3.0
+date-released: 2026-12-20
+authors:
+  - family-names: Topbaş
+    given-names: Ahmet Selahaddin
+    affiliation: "TOPBASCH Systems Lab"
+abstract: >-
+  AQUA-GRID is a research prototype of a decision-support system for open-sea fish
+  farms, designed so that operational decisions stay inside environmental limits, are
+  explained step by step and are always taken by a person, even when part of the data
+  is missing. It began as a team project in the EU Climate
+  Ideathon 2026 (Mersin local final, 3rd place). The software is implemented and tested
+  with synthetic data; it is not scientifically validated or ready for operational use.
+keywords:
+  - aquaculture
+  - decision support system
+  - human-in-the-loop
+  - audit trail
+  - environmental constraints

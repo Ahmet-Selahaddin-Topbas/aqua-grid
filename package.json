@@ -1,0 +1,57 @@
+{
+  "name": "aqua-grid",
+  "version": "0.3.0",
+  "private": true,
+  "description": "AQUA-GRID \u2014 deterministic, auditable Decision Support System for Mediterranean sea-cage aquaculture (MVP, greenfield).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "npm install && npm run db:reset",
+    "dev": "node scripts/dev.mjs",
+    "db:migrate": "tsx apps/api/src/cli.ts migrate",
+    "db:seed": "tsx apps/api/src/cli.ts seed",
+    "db:reset": "tsx apps/api/src/cli.ts reset",
+    "dev:api": "tsx watch apps/api/src/server.ts",
+    "dev:web": "npm run dev --workspace @aqua-grid/web",
+    "start:api": "node apps/api/dist/server.js",
+    "start:web": "npm run preview --workspace @aqua-grid/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "node scripts/build-api.mjs",
+    "build:web": "npm run build --workspace @aqua-grid/web",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "docs:openapi": "tsx apps/api/src/cli.ts openapi",
+    "test:e2e": "playwright test",
+    "e2e:install": "playwright install chromium",
+    "build:standalone": "npm run build:standalone --workspace @aqua-grid/web",
+    "test:e2e:standalone": "playwright test -c playwright.standalone.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/react": "^16.3.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.28.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "fast-check": "^4.11.0",
+    "globals": "^16.0.0",
+    "jsdom": "^27.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.0"
+  }
+}

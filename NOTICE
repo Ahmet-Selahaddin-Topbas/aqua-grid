@@ -1,0 +1,17 @@
+AQUA-GRID
+Copyright (c) 2026 Ahmet Selahaddin Topbaş. License not yet decided; no license is granted until one is added.
+
+The AQUA-GRID name and logo were designed by the FourLeaf team (EU Climate Ideathon 2026).
+
+Third-party components included in built panels (apps/web/dist, apps/web/dist-standalone):
+
+- Inter typeface (Rasmus Andersson), via @fontsource/inter — SIL Open Font License 1.1
+- IBM Plex Mono typeface (IBM Corp.), via @fontsource/ibm-plex-mono — SIL Open Font License 1.1
+  Full license texts: licenses/OFL-1.1-Inter.txt and licenses/OFL-1.1-IBM-Plex-Mono.txt
+- React, React DOM — MIT
+- sql.js (SQLite compiled to JavaScript) — MIT
+- jsPDF — MIT
+- fflate — MIT
+- @noble/hashes — MIT
+
+Server-side dependencies (Fastify, Zod and others) are listed in package-lock.json with their licenses.
