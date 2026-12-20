@@ -126,7 +126,7 @@ In December this concept was turned into two binding documents before any code w
 | Decision Library | Append-only storage of every decision and its full history, protected by database triggers and a SHA-256 hash chain | `database/migrations`, `apps/api` |
 | Interfaces | REST API with OpenAPI, web panel, single-file offline panel, CSV/JSON/SQLite export, Decision Card PDF | `apps/api`, `apps/web` |
 
-Details: [DATA_MODEL.md](DATA_MODEL.md) · [API.md](API.md) · [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)
+Details: [DATA_MODEL.md](technical/DATA_MODEL.md) · [API.md](technical/API.md) · [IMPLEMENTATION_STATUS.md](technical/IMPLEMENTATION_STATUS.md)
 
 ### D.2 The four decision areas
 
@@ -198,12 +198,12 @@ The columns are separate questions and must not be read as one. [D: source code 
 | Accountability, academic data, Coastal Intelligence outputs | Designed | — | — | No | No | No |
 | Authentication | Demo user header only | — | — | — | — | No |
 
-**Verification evidence** [D]: 119 unit and integration tests and 9 browser tests pass, against both the server version and the single-file panel under a strict content-security policy. A clean build from source produces a panel identical to the published one. See [TEST_REPORT.md](TEST_REPORT.md).
+**Verification evidence** [D]: 119 unit and integration tests and 9 browser tests pass, against both the server version and the single-file panel under a strict content-security policy. A clean build from source produces a panel identical to the published one. See [TEST_REPORT.md](technical/TEST_REPORT.md).
 
 ### D.6 What the build showed
 
 1. **"Best decision with missing data" can be engineered.** The ideathon promise became concrete mechanisms: HOLD, PARTIAL results, data-status labels, and required acknowledgements when an estimated value is used.
-2. **The open questions are scientific, not technical.** The engine, governance and memory are ready; what blocks real use is sourced values — feeding rules, environmental limits, carrying capacity, a nitrogen/phosphorus method. The software lists each one as an open requirement instead of hiding it ([OPEN_REQUIREMENTS.md](OPEN_REQUIREMENTS.md)).
+2. **The open questions are scientific, not technical.** The engine, governance and memory are ready; what blocks real use is sourced values — feeding rules, environmental limits, carrying capacity, a nitrogen/phosphorus method. The software lists each one as an open requirement instead of hiding it ([OPEN_REQUIREMENTS.md](technical/OPEN_REQUIREMENTS.md)).
 3. **Governance must be decided, not assumed.** Questions such as "can AMBER lower a ranking?" or "who approves an estimated input?" had no default answer. Writing them down as rulings before coding kept the system consistent.
 
 ---
@@ -246,12 +246,14 @@ TOPBASCH carries what each project teaches into the next. From AQUA-GRID, the De
 
 | File | Content |
 | --- | --- |
-| [README](../README.md) | What AQUA-GRID is, how to run it |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Capability-by-capability status, Decision Card checklist |
-| [OPEN_REQUIREMENTS.md](OPEN_REQUIREMENTS.md) | What blocks real-farm use, and what would unblock it |
-| [DATA_MODEL.md](DATA_MODEL.md) · [API.md](API.md) · [openapi.json](openapi.json) | Data model and API |
-| [TEST_REPORT.md](TEST_REPORT.md) | Test results |
-| [ADR-001-TECHNOLOGY-STACK.md](ADR-001-TECHNOLOGY-STACK.md) | Technology choices |
+| [README](../README.md) | What AQUA-GRID is, where to start |
+| [technical/INSTALL.md](technical/INSTALL.md) | Running, testing and exporting |
+| [index.html](index.html) | The single-file panel (open it in any browser) |
+| [IMPLEMENTATION_STATUS.md](technical/IMPLEMENTATION_STATUS.md) | Capability-by-capability status, Decision Card checklist |
+| [OPEN_REQUIREMENTS.md](technical/OPEN_REQUIREMENTS.md) | What blocks real-farm use, and what would unblock it |
+| [DATA_MODEL.md](technical/DATA_MODEL.md) · [API.md](technical/API.md) · [openapi.json](technical/openapi.json) | Data model and API |
+| [TEST_REPORT.md](technical/TEST_REPORT.md) | Test results |
+| [ADR-001-TECHNOLOGY-STACK.md](technical/ADR-001-TECHNOLOGY-STACK.md) | Technology choices |
 | [AI_USE.md](../AI_USE.md) | How AI tools were used, and who did what |
 
 ### F.2 External evidence (final ideathon evidence register)
@@ -278,7 +280,7 @@ These sources supported the ideathon presentation. They support the problem fram
 
 ### F.3 Project documents (not published)
 
-The ideathon-period documents are the team's internal material and are summarised here rather than published: Project Blueprint v2 (August), official project canvas (August), Pivot Brief v1.0 (7 Sep), Presentation Material Blueprint v1.2 and v2.0 FINAL (10 and 12 Sep), Process Flow v4.0, architecture guide for the team, Expert Consultation Brief, final evidence register, final presentation (Mersin, 23 Sep). The December architecture review (v0.3.3) and governance decision memo (v0.4) are the binding baselines of the software and are summarised in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+The ideathon-period documents are the team's internal material and are summarised here rather than published: Project Blueprint v2 (August), official project canvas (August), Pivot Brief v1.0 (7 Sep), Presentation Material Blueprint v1.2 and v2.0 FINAL (10 and 12 Sep), Process Flow v4.0, architecture guide for the team, Expert Consultation Brief, final evidence register, final presentation (Mersin, 23 Sep). The December architecture review (v0.3.3) and governance decision memo (v0.4) are the binding baselines of the software and are summarised in [IMPLEMENTATION_STATUS.md](technical/IMPLEMENTATION_STATUS.md).
 
 ### F.4 Acknowledgements
 

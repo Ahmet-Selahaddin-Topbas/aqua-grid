@@ -1,11 +1,12 @@
 # Changelog
 
-## v0.3.0 — 20 December 2026 (first public release)
+## v0.3.0 — 20 December 2026 (first repository release)
 
 - Data export: one zip per farm with decisions and observations (CSV), the whole audit trail (JSON), a dependency-free script that re-verifies the hash chain, a full JSON bundle, and the SQLite database in the single-file panel. Exporting writes nothing.
 - Decision Card as PDF, written from the stored record.
 - Visual refinement of the panel; logo in the sidebar.
 - Project record, AI-use statement, font license texts, citation file. (The project license is decided at public release.)
+- Repository layout: a shorter README with a reading path; the panel as one file at `docs/index.html`; the project record also as PDF; technical documents in `docs/technical/`; a test workflow that also checks the committed panel is the one the source builds.
 
 ## v0.2 — 6 December 2026
 

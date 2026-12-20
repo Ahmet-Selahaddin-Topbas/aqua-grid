@@ -1,199 +1,198 @@
-<p align="center"><img src="docs/assets/aqua-grid-logo.png" alt="AQUA-GRID" width="420"></p>
+<p align="center">
+  <img src="docs/img/hero.png" alt="AQUA-GRID: decision support for sea-cage aquaculture. Can a fish farm make a defensible decision when part of its data is missing?" width="100%">
+</p>
 
-# AQUA-GRID — decision support for sea-cage aquaculture
+<p align="center">
+  <a href="https://ahmet-selahaddin-topbas.github.io/aqua-grid/"><b>Open the panel</b></a> &nbsp;·&nbsp;
+  <a href="docs/AQUA-GRID-Project-Record.pdf"><b>Project record (PDF)</b></a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#try-it-yourself">Try it yourself</a>
+</p>
 
-AQUA-GRID is a research prototype of a decision-support system for open-sea fish farms. It is designed to help a farm make operational decisions that stay inside environmental limits, are explained step by step, and are always taken by a person — even when part of the data is missing. It is meant to work on the data a farm already has, without new hardware. Today it runs only on a synthetic demo farm.
+<p align="center">
+  <a href="https://github.com/Ahmet-Selahaddin-Topbas/aqua-grid/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/Ahmet-Selahaddin-Topbas/aqua-grid/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="status: research prototype" src="https://img.shields.io/badge/status-research%20prototype-orange.svg">
+  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-lightgrey.svg">
+  <img alt="license: not yet decided" src="https://img.shields.io/badge/license-not%20yet%20decided-lightgrey.svg">
+</p>
 
-A farmer should not have to choose between the environment and the economy. Feed the fish do not eat costs money and adds nitrogen to the seabed; feeding well fixes both. AQUA-GRID is built to find decisions of that kind and to show why they are good.
+## Welcome
 
-> **Status.** The software is implemented and tested (119 unit/integration tests, 9 browser tests). It is **not scientifically validated, not tested with field data and not ready for operational use.** It starts with a **SYNTHETIC DEMO** farm; every threshold, score and load in it is synthetic and only exercises software pathways.
+Thanks for stopping by. AQUA-GRID started as a four-person team project in the EU Climate Ideathon 2026 and placed third at the Mersin local final. It starts from one belief: a fish farmer should not have to choose between the environment and the economy. Feed the fish do not eat is money lost, and it sinks to the seabed as nitrogen. A better feeding decision fixes both.
 
-| | |
-| --- | --- |
-| **Origin** | EU Climate Ideathon 2026 — Mersin local final, 3rd place of 8 teams, team FourLeaf ([verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK)) |
-| **Project record** | [docs/PROJECT_RECORD.md](docs/PROJECT_RECORD.md) — where it came from, how it works, what is validated and what is not |
-| **Try it** | Live panel (after public release): `https://ahmet-selahaddin-topbas.github.io/aqua-grid/` — runs entirely in your browser with synthetic demo data; nothing is sent anywhere |
+This repository is the working decision-support core built after the ideathon. You can try it in two minutes, follow the reasoning in five, and check every rule yourself.
+
+## The question
+
+> When a sea-cage farm has to decide something today — how much to feed, whether a lab result matters — can it get a recommendation that respects environmental limits, says plainly what it could not check, and leaves the decision to a person?
+
+AQUA-GRID answers with a **Decision Card**, not a black box. Environmental and quality limits are applied first; only the options still allowed are compared; missing data stops the decision instead of being guessed; and the operator approves, revises or rejects it with a reason. Every decision is kept, with its context and outcome, in an append-only **Decision Library**.
+
+## Start here
+
+Read in this order. Each step stands on its own, so stop whenever you have what you need.
+
+| Step | Read | What you get | Time |
+|---|---|---|---|
+| **1** | [The online panel](https://ahmet-selahaddin-topbas.github.io/aqua-grid/) | A synthetic demo farm. Open a recommendation, approve or reject it, put a decision on HOLD and resolve it | 2 min |
+| **2** | [How it works](#how-it-works) and [Try the demo](#try-the-demo), below | The decision logic in four steps and what each demo case shows | 5 min |
+| **3** | [Project record](docs/PROJECT_RECORD.md) ([PDF](docs/AQUA-GRID-Project-Record.pdf)) | Where the project came from, what was built, what is validated and what is not | 15 min |
+| **4** | [Run it yourself](#try-it-yourself) | The full app and the test suite on your own computer | 15 min |
+| **5** | [AI_USE.md](AI_USE.md) | How AI tools were used, and who did what | 2 min |
+
+## At a glance
+
+| **Project** | AQUA-GRID (v0.3.0): a decision-support system for Mediterranean sea-cage aquaculture (seabass and seabream) |
+|---|---|
+| **Type** | Research prototype: a working, tested software core; all data is synthetic |
+| **Origin** | EU Climate Ideathon 2026 · Mersin local final, **3rd of 8 teams** · team FourLeaf · [official verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK) |
+| **Method** | Deterministic rules (R0–R15) · six-check data gate with HOLD · limits before preferences · six-role governance with versioned rule sets · append-only decision memory with a SHA-256 hash chain ([details below](#methods-in-detail)) |
+| **Built with** | TypeScript, Fastify, SQLite, React; the same engine also runs in a single HTML file |
 | **Part of** | TOPBASCH Systems Lab · TB-R02 |
 
-<p align="center"><img src="docs/assets/panel-decision-card.png" alt="Decision Card in the AQUA-GRID panel (synthetic demo data)" width="900"></p>
+> **Status.** A research prototype. The software is implemented and covered by 119 automated tests and 9 browser tests. It is **not scientifically validated, not tested with field data and not ready for operational use**: every threshold, score and load in it is synthetic and only exercises the software. The team's microplastic detection model is a separate tool and is not integrated here.
 
-**How a decision works.** The operator enters the options (for example three feeding rations). AQUA-GRID checks the data, applies environmental and quality limits first (GREEN / AMBER / RED — a RED option can never be recommended), compares the remaining options only with approved methods, and shows the result on a Decision Card. The operator approves, revises, rejects or chooses — always with a reason. Everything is kept in the append-only **Decision Library**. Each audit event carries a hash of the one before it, so a change to a stored event can be detected; this is an integrity check, not an absolute guarantee against someone with direct access to the database.
+<p align="center">
+  <img src="docs/img/panel-overview.png" alt="The AQUA-GRID panel overview for the synthetic demo farm: figures awaiting action, the action queue, latest cage readings and recent decisions" width="760">
+</p>
 
-**Binding design sources.** Architecture Review v0.3.3 and Governance Decision Memo v0.4 (summarised in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
+## What it does, and what it does not
 
-## Standalone panel (no installation)
+**It does**
 
-The same panel also runs entirely in the browser: the route table, engine, governance rules, SQLite schema and append-only triggers are the same code, on sql.js (SQLite compiled to JavaScript). It builds into **one self-contained HTML file**:
+- Check every input before a decision: unit, range, time, source quality, consistency; put the decision on **HOLD** if critical data is missing
+- Rate every option against environmental and quality limits (GREEN / AMBER / RED) before comparing anything else; a RED option is never recommended
+- Compare the remaining options only with an approved method, and say so when none exists
+- Record the human decision, the reason, what was actually done and the outcome, and keep it all in the Decision Library
+- Let anyone re-check the audit chain, export a farm's records, and print any decision as a PDF
 
-```powershell
-npm run build:standalone      # → apps/web/dist-standalone/index.html
+**It does not**
+
+- Use real farm data. Everything in the demo is synthetic
+- Contain scientifically validated feeding rules, environmental limits or carrying capacities. It refuses to invent them; each is listed as an [open requirement](docs/technical/OPEN_REQUIREMENTS.md)
+- Detect microplastics itself. Detection results are recorded, not computed
+- Learn on its own. Any change to a rule goes through an approved, versioned governance step
+- Decide for anyone. It supports a decision; a person makes it
+
+## How it works
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/how-it-works-dark.png">
+    <img src="docs/img/how-it-works-light.png" alt="How AQUA-GRID works in four steps: data and data gate, limits first, then preferences, person decides and the memory keeps it" width="860">
+  </picture>
+</p>
+
+### Methods in detail
+
+- **Data gate.** Six checks on every observation (missing, unit, range, timestamp, source quality, cross-variable). Each value keeps its data status: measured, derived, estimated or proxy. An estimated input can be used only if a governance rule allows it, and then the operator must acknowledge it
+- **Limits before preferences.** Environment and Quality return GREEN, AMBER or RED per option; RED removes the option, AMBER keeps it with a caution the operator must acknowledge. Production and Economy compare only what remains, and only through a registered, approved method
+- **Honest gaps.** When a check cannot be made, the result says so (for example *GREEN · PARTIAL — carrying capacity not assessed*). Carrying capacity is never estimated; N/P pressure has no method and is always *unavailable*
+- **Branch-aware lifecycle.** Fourteen states, from draft to closed, including HOLD, re-run on current data, rejection, choice without ranking and external actions
+- **Governance.** Six roles; who must approve depends on the kind of change. Nobody approves their own change; rule sets are versioned and never edited in place
+- **Integrity.** Database triggers refuse edits and deletions of decision records; each audit event carries a hash of the previous one, so a change is detectable. This is an integrity check, not an absolute guarantee: it is not anchored outside the system
+- **Verification.** 119 unit and integration tests (including a property-based test that a RED option is never feasible) and 9 browser tests, run against the server version and the single-file panel
+
+## Try the demo
+
+The demo farm has four cages, each set up to show one kind of outcome.
+
+| Cage | Situation | What the system does |
+|---|---|---|
+| **A** | Three feeding rations: one too large, one borderline, one modest | **Recommends** the borderline ration with an AMBER caution; the large one is RED and never offered. Approval needs two acknowledgements |
+| **B** | Dissolved oxygen reading missing | **HOLD.** Add the reading from the action queue, then *re-run with current data*: a new, linked decision; the held one is never edited |
+| **C** | Low dissolved oxygen | **No feasible option.** Nothing is recommended; an external action can be recorded |
+| **D** | No approved way to rank the options | **Feasible, unranked.** The operator may choose with the label *not recommended by AQUA-GRID*, or close without a choice |
+
+Switch user under *Acting as* (bottom of the sidebar) to see the six roles: a Manager cannot approve a decision; only the Data Steward can approve accepting an estimated input for a decision. The demo also has a microplastic assessment (recorded, no threshold) and two decision areas that are designed but refuse to run.
+
+## Where things are
+
+| Step | Folder or file | What it holds |
+|---|---|---|
+| 1 | `docs/index.html` | The panel: one self-contained file, works offline |
+| 3 | `docs/PROJECT_RECORD.md`, `docs/AQUA-GRID-Project-Record.pdf` | Project history, architecture, capability and validation matrix, limits |
+| 4 | `apps/`, `packages/`, `database/` | The API, the web panel, the decision engine and its parts, the database schema |
+| 4 | `docs/technical/` | How to run and test it, API, data model, implementation status, open requirements, test report |
+| 5 | `AI_USE.md` | How AI tools were used in this project |
+| – | `CITATION.cff`, `NOTICE`, `licenses/` | How to cite; third-party notices and font licences |
+
+## Try it yourself
+
+**Panel.** Use the [online panel](https://ahmet-selahaddin-topbas.github.io/aqua-grid/), or run it on your own computer: on this page choose *Code → Download ZIP*, unzip it and double-click `docs/index.html` (one file, no server, no installation, works offline). Your changes stay in your browser; *Reset demo data* in the sidebar starts over.
+
+**Full app and tests.** Needs Node.js 22.13 or newer.
+
 ```
-
-- Open that file in a browser, or host it anywhere.
-- Data stays in that browser (localStorage). *Reset demo data* in the sidebar rebuilds the SYNTHETIC DEMO farm.
-- Nothing is shared between viewers. For a shared, multi-user installation, use the API + web app below.
-- The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds this file and publishes it with GitHub Pages. It runs only when started by hand.
-
-## Requirements
-
-- **Node.js 22.13 or newer** (Node 24 LTS also works). The built-in `node:sqlite` module is used, so no native build tools are needed on Windows.
-- npm 10+.
-- No API keys, no external service, no Docker.
-
-Check your versions in PowerShell:
-
-```powershell
-node --version
-npm --version
-```
-
-## Quick start — Windows PowerShell
-
-```powershell
-# 1. Clone (or unzip), then open PowerShell in the project folder
 git clone https://github.com/Ahmet-Selahaddin-Topbas/aqua-grid.git
 cd aqua-grid
-
-# 2. Optional: copy the example settings (no secrets inside)
-Copy-Item .env.example .env
-
-# 3. Install dependencies and create a fresh database with the SYNTHETIC DEMO farm
 npm install
-npm run db:reset
-
-# 4. Start the API (port 4000) and the web app (port 5173) together
-npm run dev
+npm run db:reset      # fresh synthetic demo farm
+npm run dev           # API on :4000, panel on http://localhost:5173
+npm test              # 119 tests, about half a minute
 ```
 
-Then open **http://localhost:5173**. Pick an acting user under *Acting as* at the bottom of the sidebar, for example **Demo Operator**.
+Browser tests, the single-file build, data export and troubleshooting: [docs/technical/INSTALL.md](docs/technical/INSTALL.md).
 
-- API: http://localhost:4000/api/health
-- Stop with `Ctrl+C`.
-
-### Run the two parts in separate windows (alternative)
-
-```powershell
-# window 1
-npm run dev:api
-# window 2
-npm run dev:web
-```
-
-### Production-style local run (built bundles)
-
-```powershell
-npm run build
-npm run start:api     # window 1 — serves the API from apps/api/dist
-npm run start:web     # window 2 — serves the built PWA on http://localhost:5173 (proxies /api to :4000)
-```
-
-### Quality gates
-
-```powershell
-npm run typecheck
-npm run lint
-npm test              # unit, validation, engine, human-action, governance, audit, API, UI component tests
-npm run build
-npm run check         # all four, in order
-```
-
-### End-to-end tests (Playwright)
-
-```powershell
-npm run e2e:install   # once: downloads Playwright's Chromium
-npm run test:e2e      # starts its own API (:4100, fresh DEMO database) and web app (:5180)
-```
-
-To use an installed Chrome or Edge instead of downloading Chromium:
-
-```powershell
-$env:AQUA_GRID_E2E_BROWSER="C:\Program Files\Google\Chrome\Application\chrome.exe"
-npm run test:e2e
-```
-
-Run the same E2E suite against the standalone file, under a strict content security policy and a storage-less sandbox:
-
-```powershell
-npm run build:standalone
-npm run test:e2e:standalone
-```
-
-### API documentation
-
-- OpenAPI 3.1: `http://localhost:4000/api/openapi.json` (live) or [`docs/openapi.json`](docs/openapi.json).
-- Regenerate the file with `npm run docs:openapi`.
-- Readable summary: [`docs/API.md`](docs/API.md).
-
-### Database commands
-
-| Command | What it does |
-| --- | --- |
-| `npm run db:migrate` | Create or upgrade the schema only |
-| `npm run db:seed` | Add the SYNTHETIC DEMO farm to an empty database |
-| `npm run db:reset` | Delete the database file, migrate, seed (fresh DEMO) |
-
-The database file is `./data/aqua-grid.db` by default (`AQUA_GRID_DB_PATH`). DEMO observations are timestamped relative to the moment you seed, so run `npm run db:reset` to refresh them.
-
-## What to try in the DEMO
-
-| Cage | Scenario | Engine outcome |
-| --- | --- | --- |
-| Cage A | three rations: RED / AMBER / GREEN | **RECOMMEND** (AMBER caution and uncertainty acknowledgements required). Environment shows **· PARTIAL** because carrying capacity is applicable but not available. |
-| Cage B | dissolved oxygen missing | **HOLD**. Use *Add DO reading* in the action queue, then *Re-run with current data* (a new linked decision; the held one is never edited). An external action can also be recorded. |
-| Cage C | low dissolved oxygen | **NO_FEASIBLE_OPTION** |
-| Cage D | options without a Production value | **FEASIBLE_UNRANKED** (choose without ranking, or close) |
-
-- **MICROPLASTIC_QUALITY:** pick it in the Workspace, select the DEMO water sample, and get **ASSESSMENT_RECORDED**. There is no threshold and no regulatory consequence.
-- **MARINE_CAPACITY_NP / VALUE_CREATION:** these are **DESIGNED** and refuse to run (R0).
-- **TEST rule-set line:** select it in the Workspace to see two-module ranking with TEST-only 50/50 weights.
-- **Demo users:** six users cover the six roles. Switch user with *Acting as* in the sidebar. For example, a Manager cannot approve a decision, and only the Data Steward can give the TR-16 approval.
-- **Governance:** on a DEMO/TEST line, accepting an ESTIMATED input for preference still needs the Data Steward's approval. Only the PRODUCTION approvals (scientific validation, independent approval) are waived.
-
-## Exporting data
-
-The export is a **raw, complete copy of one farm's records** for the farm itself or a reviewer it chooses. It is not anonymised and is not the anonymised data-sharing for researchers or authorities described in the project record; that layer is designed but not built.
-
-- **Data package:** *Audit trail* → **Download data (.zip)**. One folder with `decisions.csv`, `observations.csv` (corrections and superseded values included), `audit-trail.json` (every event with its hash and the hash rule), `verify-audit.mjs`, `aqua-grid-export.json` (all of it plus every full Decision Card, rule sets, rule changes, role assignments), and in the standalone panel `database.sqlite`. Anyone can re-check the audit chain without AQUA-GRID: `node verify-audit.mjs`.
-- **Decision Card PDF:** open a decision → **Download PDF**. Written from the stored card record (lifecycle, outcome, options and checks, inputs, engine trace and rules fired, human actions, rule set and governance), with the synthetic label on every page.
-- Both only read: exporting writes nothing, not even an audit event. API: `GET /api/farms/{id}/export`.
-- Inside a Claude artifact the browser asks you to confirm each file (the page uses the platform's download permission); elsewhere it is an ordinary download.
-
-## Repository layout
+<details>
+<summary><b>Full file tree</b></summary>
 
 ```
-apps/
-  api/        Fastify REST API, services, SQLite repository, DEMO seed, CLI, API tests
-  web/        React + Vite PWA in the approved panel design (8 screens), UI component tests
-packages/
-  domain/          enums, types, Zod contracts, baseline registry (Arch v0.3.3 §1.3/§3.0/§4.3)
-  validation/      six-check validation gate, critical-item policy, DERIVED provenance (TR-16)
-  decision-engine/ pure deterministic engine R0–R15, R6a–R6f, template explanation
-  governance/      approval matrix, independence rules, change classification
-  modules/         stated formulas (FCR, Headroom, ΔV), method registry, module assessments
-database/migrations/   001 schema + append-only triggers, 002 re-run link
-e2e/                   Playwright end-to-end tests (playwright.config.ts)
-docs/              ADR, status, open requirements, test report, API, data model
-scripts/           build-api.mjs, dev.mjs
+aqua-grid/
+├── README.md
+├── AI_USE.md                     how AI tools were used
+├── CHANGELOG.md
+├── CITATION.cff                  how to cite this work
+├── NOTICE · licenses/            third-party notices, font licences
+│
+├── docs/
+│   ├── index.html                the panel: one self-contained file
+│   ├── PROJECT_RECORD.md         project record (also as PDF)
+│   ├── img/                      images used on this page
+│   └── technical/                install, API, data model, status, requirements, tests
+│
+├── packages/
+│   ├── domain/                   types, contracts, decision-type registry
+│   ├── validation/               the six-check data gate
+│   ├── decision-engine/          deterministic rules R0–R15
+│   ├── governance/               approval matrix and change classes
+│   └── modules/                  formulas and the method registry
+│
+├── apps/
+│   ├── api/                      REST API, services, SQLite, demo seed
+│   └── web/                      the panel (React) and its single-file build
+│
+├── database/migrations/          schema and append-only triggers
+├── e2e/                          browser tests
+└── scripts/                      dev and build helpers
 ```
+</details>
 
-## Documentation
+<details>
+<summary><b>Technical documents</b></summary>
 
-- [`docs/PROJECT_RECORD.md`](docs/PROJECT_RECORD.md): project history, architecture, capability and validation matrix, limits.
-- [`AI_USE.md`](AI_USE.md): how AI tools were used and who did what.
-- [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md): what is implemented, validated, approved.
-- [`docs/OPEN_REQUIREMENTS.md`](docs/OPEN_REQUIREMENTS.md): what is blocked and why.
-- [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md): real command output.
-- [`docs/API.md`](docs/API.md) and [`docs/openapi.json`](docs/openapi.json): REST endpoints.
-- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md): tables, append-only rules, supporting tables.
-- [`docs/ADR-001-TECHNOLOGY-STACK.md`](docs/ADR-001-TECHNOLOGY-STACK.md): stack decision.
+- [INSTALL.md](docs/technical/INSTALL.md): run, test, build, export, troubleshoot
+- [IMPLEMENTATION_STATUS.md](docs/technical/IMPLEMENTATION_STATUS.md): capability by capability, and the Decision Card checklist
+- [OPEN_REQUIREMENTS.md](docs/technical/OPEN_REQUIREMENTS.md): what blocks real-farm use, and what would unblock it
+- [API.md](docs/technical/API.md) and [openapi.json](docs/technical/openapi.json): the REST API
+- [DATA_MODEL.md](docs/technical/DATA_MODEL.md): tables and append-only rules
+- [TEST_REPORT.md](docs/technical/TEST_REPORT.md): test runs
+- [ADR-001-TECHNOLOGY-STACK.md](docs/technical/ADR-001-TECHNOLOGY-STACK.md): technology choices
+</details>
 
-## Troubleshooting (Windows)
+<details>
+<summary><b>Next steps</b></summary>
 
-- **`node:sqlite` not found / `ERR_UNKNOWN_BUILTIN_MODULE`.** Node is older than 22.13. Install the current Node LTS.
-- **Port already in use.** Set `AQUA_GRID_API_PORT` in `.env`. If you change the API port, also run `$env:AQUA_GRID_API_URL="http://localhost:<port>"` in the same PowerShell window before `npm run dev:web`.
-- **Scripts blocked by execution policy.** Use `npm.cmd run dev`, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-- **"Database has no farm".** Run `npm run db:reset`.
+- A literature-based set of candidate feeding values for gilthead seabream, entered as candidates and only through governance
+- Academic review of the methods and values
+- A pilot on one farm, once the basis has been shown on a small scale
+- A data-sharing layer (anonymised export, consent records, aggregation) as a separate, tested step
+</details>
 
-## License and citation
+## Acknowledgements
 
-**License: not yet decided.** The license will be chosen before public release, once the FourLeaf team's contributions and the rights to the AQUA-GRID name and logo are settled. Until then, no license is granted. Bundled fonts are under the SIL Open Font License 1.1 (full texts in [`licenses/`](licenses/); see [NOTICE](NOTICE)). To cite this project, see [CITATION.cff](CITATION.cff).
+Thanks to the FourLeaf team, to the two mentors assigned by the EU Climate Ideathon 2026, and to the programme organisers. The AQUA-GRID name and logo were designed by the FourLeaf team.
+
+## License
+
+**Not yet decided.** A license will be chosen before public release, once the team's contributions and the rights to the name and logo are settled. Until then, no license is granted. Bundled fonts are under the SIL Open Font License 1.1 ([`licenses/`](licenses/), [NOTICE](NOTICE)). To cite this project, see [CITATION.cff](CITATION.cff).

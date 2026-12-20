@@ -22,8 +22,8 @@ function open() {
 }
 
 if (cmd === 'openapi') {
-  writeFileSync(resolve('docs/openapi.json'), JSON.stringify(openApiDocument(), null, 2) + '\n');
-  console.log('Wrote docs/openapi.json');
+  writeFileSync(resolve('docs/technical/openapi.json'), JSON.stringify(openApiDocument(), null, 2) + '\n');
+  console.log('Wrote docs/technical/openapi.json');
   process.exit(0);
 }
 if (cmd === 'reset') {
