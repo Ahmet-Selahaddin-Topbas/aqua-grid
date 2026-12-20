@@ -22,17 +22,36 @@
   <img alt="license: not yet decided" src="https://img.shields.io/badge/license-not%20yet%20decided-lightgrey.svg">
 </p>
 
-## Why AQUA-GRID
+## The question
 
-A fish farmer should not have to choose between the environment and the economy. Feed the fish do not eat is money lost, and it sinks to the seabed as nitrogen; a better feeding decision fixes both. Most small farms in the Aegean and the Mediterranean cannot afford the sensor systems and decision software that larger producers use, and their data is often incomplete.
+**When part of a fish farm's data is missing, can it still make a good decision it can defend — without trading the environment against the economy?**
 
-AQUA-GRID is built for them: a decision layer that works on the farm's existing equipment, makes the best decision it can with the data it has, and says plainly what it could not check. It started as team FourLeaf's entry to the EU Climate Ideathon 2026, where it placed **3rd of 8 teams** at the Mersin local final ([verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK)). This repository holds the working decision core built after the ideathon.
+## What AQUA-GRID is
 
-> **The question.** When a sea-cage farm has to decide something today — how much to feed, whether a lab result matters — can it get a recommendation that respects environmental limits, is honest about missing data, and leaves the decision to a person?
+AQUA-GRID is decision-support software for sea-cage fish farms raising European seabass and gilthead seabream. It runs on the readings a farm already takes, with no new hardware: the operator types them in or imports a CSV file — water temperature, dissolved oxygen, biomass, a lab result.
+
+For each decision, AQUA-GRID checks the data, rates every possible action against environmental and quality limits, recommends one where it honestly can, and records what the person then decided and did. The **operator** decides on the farm; the **manager** follows the decisions and the operation's rhythm, also from a phone.
+
+It covers four decision areas:
+
+| Area | The question it answers | In this version |
+|---|---|---|
+| **Feeding** | Should we feed this cage today, and how much? | Works end to end on synthetic demo data |
+| **Microplastic / quality** | What did the lab find in this sample, and how do we record and report it? | Records assessments; applies no threshold, as there is no regulatory one to apply |
+| **Value creation** | Should this harvest be sold whole or processed? | Designed, not yet active |
+| **Marine capacity** | How much nitrogen and phosphorus pressure can this site take? | Designed, not yet active |
+
+Every decision is kept in the farm's **Decision Library**: an append-only record of what was recommended, what the person chose and why, and what happened next. Over time it becomes the farm's own operating memory.
+
+## Why it matters
+
+Feed the fish do not eat is money lost, and it sinks to the seabed as nitrogen; a better feeding decision fixes both. Most small farms in the Aegean and the Mediterranean cannot afford the sensor systems and decision software that larger producers use, and their data is often incomplete. AQUA-GRID is built for them: it makes the best decision it can with the data there is, and says plainly what it could not check.
+
+It started as team FourLeaf's entry to the EU Climate Ideathon 2026, where it placed **3rd of 8 teams** at the Mersin local final ([verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK)). This repository holds the working decision core built after the ideathon, as project TB-R02 of TOPBASCH Systems Lab.
 
 ## A decision, in one card
 
-Every recommendation arrives as a **Decision Card**: the options, how each one was rated, the data behind it, and the rule set that produced it.
+This is what the operator sees. Every recommendation arrives as a **Decision Card**: the options, how each one was rated, the data behind it, and the rule set that produced it.
 
 <p align="center">
   <img src="docs/img/decision-card-focus.png" alt="A Decision Card from the synthetic demo farm: Ration 1 is RED and not feasible, Ration 2 is AMBER and recommended, Ration 3 is GREEN and ranked second; the operator must acknowledge the caution before approving, or revise or reject with a reason" width="860">
@@ -40,7 +59,7 @@ Every recommendation arrives as a **Decision Card**: the options, how each one w
 
 - **Ration 1** breaks a limit, so it is marked RED and never offered.
 - **Ration 2** is recommended, but its AMBER caution and the estimated biomass must be acknowledged before anyone can approve it.
-- **The operator** approves, revises or rejects, always with a reason. The card, the choice and what was actually done go into the farm's append-only **Decision Library**.
+- **The operator** approves, revises or rejects, always with a reason. The card, the choice and what was actually done go into the Decision Library.
 
 ## How it works
 
@@ -90,28 +109,16 @@ Switch user under *Acting as* to see the six roles at work: a Manager cannot app
 | Keep every decision, reason and outcome in the Decision Library | Learn on its own; every rule change goes through governance |
 | Export a farm's records and print any decision | Decide for anyone |
 
-## At a glance
-
-| **Domain** | Mediterranean sea-cage aquaculture (European seabass and gilthead seabream) |
-|---|---|
-| **Users** | The farm operator, who decides; the manager, who follows operations, also by phone |
-| **Decision areas** | Feeding (working on demo data) · Microplastic / quality (records assessments) · Value creation and Marine capacity (designed, not yet active) |
-| **Built with** | TypeScript, Fastify, SQLite, React; the same engine also runs as a single HTML file |
-| **Origin** | EU Climate Ideathon 2026 · team FourLeaf · Mersin local final, 3rd of 8 |
-| **Part of** | TOPBASCH Systems Lab · project TB-R02 |
-
 ## Read more
 
-| Read | What you get | Time |
-|---|---|---|
-| [Project record](docs/PROJECT_RECORD.md) ([PDF](docs/AQUA-GRID-Project-Record.pdf)) | Where the idea came from, how it changed, what was built, what is validated and what is not | 15 min |
-| [Implementation status](docs/technical/IMPLEMENTATION_STATUS.md) | Every capability and its state, plus the Decision Card checklist | 10 min |
-| [Open requirements](docs/technical/OPEN_REQUIREMENTS.md) | What blocks real-farm use, and what would unblock it | 5 min |
-| [AI_USE.md](AI_USE.md) | How AI tools were used, and who did what | 2 min |
+- [**Project record**](docs/PROJECT_RECORD.md) ([PDF](docs/AQUA-GRID-Project-Record.pdf)): where the idea came from, how it changed, what was built, what is validated and what is not
+- [**Implementation status**](docs/technical/IMPLEMENTATION_STATUS.md): every capability and its state
+- [**Open requirements**](docs/technical/OPEN_REQUIREMENTS.md): what blocks real-farm use, and what would unblock it
+- [**AI use**](AI_USE.md): how AI tools were used, and who did what
 
 ## Run it yourself
 
-Needs Node.js 22.13 or newer. No API keys, no external service.
+Built with TypeScript, Fastify, SQLite and React. Needs Node.js 22.13 or newer; no API keys, no external service.
 
 ```
 git clone https://github.com/Ahmet-Selahaddin-Topbas/aqua-grid.git
