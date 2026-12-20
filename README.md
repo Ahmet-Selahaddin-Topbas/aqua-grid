@@ -1,12 +1,18 @@
 <p align="center">
-  <img src="docs/img/hero.png" alt="AQUA-GRID: decision support for sea-cage aquaculture. Can a fish farm make a defensible decision when part of its data is missing?" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.png">
+    <img src="docs/img/logo.png" alt="AQUA-GRID" width="420">
+  </picture>
 </p>
 
+<h3 align="center">Decision support for sea-cage fish farms</h3>
+<p align="center">Limits first. A person decides. Every decision is kept.</p>
+
 <p align="center">
-  <a href="https://ahmet-selahaddin-topbas.github.io/aqua-grid/"><b>Open the panel</b></a> &nbsp;·&nbsp;
+  <a href="https://ahmet-selahaddin-topbas.github.io/aqua-grid/"><b>Try the panel</b></a> &nbsp;·&nbsp;
   <a href="docs/AQUA-GRID-Project-Record.pdf"><b>Project record (PDF)</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
-  <a href="#try-it-yourself">Try it yourself</a>
+  <a href="#run-it-yourself">Run it yourself</a>
 </p>
 
 <p align="center">
@@ -16,112 +22,96 @@
   <img alt="license: not yet decided" src="https://img.shields.io/badge/license-not%20yet%20decided-lightgrey.svg">
 </p>
 
-## Welcome
+## Why AQUA-GRID
 
-Thanks for stopping by. AQUA-GRID started as a four-person team project in the EU Climate Ideathon 2026 and placed third at the Mersin local final. It starts from one belief: a fish farmer should not have to choose between the environment and the economy. Feed the fish do not eat is money lost, and it sinks to the seabed as nitrogen. A better feeding decision fixes both.
+A fish farmer should not have to choose between the environment and the economy. Feed the fish do not eat is money lost, and it sinks to the seabed as nitrogen; a better feeding decision fixes both. Most small farms in the Aegean and the Mediterranean cannot afford the sensor systems and decision software that larger producers use, and their data is often incomplete.
 
-This repository is the working decision-support core built after the ideathon. You can try it in two minutes, follow the reasoning in five, and check every rule yourself.
+AQUA-GRID is built for them: a decision layer that works on the farm's existing equipment, makes the best decision it can with the data it has, and says plainly what it could not check. It started as team FourLeaf's entry to the EU Climate Ideathon 2026, where it placed **3rd of 8 teams** at the Mersin local final ([verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK)). This repository holds the working decision core built after the ideathon.
 
-## The question
+> **The question.** When a sea-cage farm has to decide something today — how much to feed, whether a lab result matters — can it get a recommendation that respects environmental limits, is honest about missing data, and leaves the decision to a person?
 
-> When a sea-cage farm has to decide something today — how much to feed, whether a lab result matters — can it get a recommendation that respects environmental limits, says plainly what it could not check, and leaves the decision to a person?
+## A decision, in one card
 
-AQUA-GRID answers with a **Decision Card**, not a black box. Environmental and quality limits are applied first; only the options still allowed are compared; missing data stops the decision instead of being guessed; and the operator approves, revises or rejects it with a reason. Every decision is kept, with its context and outcome, in an append-only **Decision Library**.
-
-## Start here
-
-Read in this order. Each step stands on its own, so stop whenever you have what you need.
-
-| Step | Read | What you get | Time |
-|---|---|---|---|
-| **1** | [The online panel](https://ahmet-selahaddin-topbas.github.io/aqua-grid/) | A synthetic demo farm. Open a recommendation, approve or reject it, put a decision on HOLD and resolve it | 2 min |
-| **2** | [How it works](#how-it-works) and [Try the demo](#try-the-demo), below | The decision logic in four steps and what each demo case shows | 5 min |
-| **3** | [Project record](docs/PROJECT_RECORD.md) ([PDF](docs/AQUA-GRID-Project-Record.pdf)) | Where the project came from, what was built, what is validated and what is not | 15 min |
-| **4** | [Run it yourself](#try-it-yourself) | The full app and the test suite on your own computer | 15 min |
-| **5** | [AI_USE.md](AI_USE.md) | How AI tools were used, and who did what | 2 min |
-
-## At a glance
-
-| **Project** | AQUA-GRID (v0.3.0): a decision-support system for Mediterranean sea-cage aquaculture (seabass and seabream) |
-|---|---|
-| **Type** | Research prototype: a working, tested software core; all data is synthetic |
-| **Origin** | EU Climate Ideathon 2026 · Mersin local final, **3rd of 8 teams** · team FourLeaf · [official verification](https://euclimateideathon.com/dogrula/EUCI-E3EW-D6HK) |
-| **Method** | Deterministic rules (R0–R15) · six-check data gate with HOLD · limits before preferences · six-role governance with versioned rule sets · append-only decision memory with a SHA-256 hash chain ([details below](#methods-in-detail)) |
-| **Built with** | TypeScript, Fastify, SQLite, React; the same engine also runs in a single HTML file |
-| **Part of** | TOPBASCH Systems Lab · TB-R02 |
-
-> **Status.** A research prototype. The software is implemented and covered by 119 automated tests and 9 browser tests. It is **not scientifically validated, not tested with field data and not ready for operational use**: every threshold, score and load in it is synthetic and only exercises the software. The team's microplastic detection model is a separate tool and is not integrated here.
+Every recommendation arrives as a **Decision Card**: the options, how each one was rated, the data behind it, and the rule set that produced it.
 
 <p align="center">
-  <img src="docs/img/panel-overview.png" alt="The AQUA-GRID panel overview for the synthetic demo farm: figures awaiting action, the action queue, latest cage readings and recent decisions" width="760">
+  <img src="docs/img/decision-card-focus.png" alt="A Decision Card from the synthetic demo farm: Ration 1 is RED and not feasible, Ration 2 is AMBER and recommended, Ration 3 is GREEN and ranked second; the operator must acknowledge the caution before approving, or revise or reject with a reason" width="860">
 </p>
 
-## What it does, and what it does not
-
-**It does**
-
-- Check every input before a decision: unit, range, time, source quality, consistency; put the decision on **HOLD** if critical data is missing
-- Rate every option against environmental and quality limits (GREEN / AMBER / RED) before comparing anything else; a RED option is never recommended
-- Compare the remaining options only with an approved method, and say so when none exists
-- Record the human decision, the reason, what was actually done and the outcome, and keep it all in the Decision Library
-- Let anyone re-check the audit chain, export a farm's records, and print any decision as a PDF
-
-**It does not**
-
-- Use real farm data. Everything in the demo is synthetic
-- Contain scientifically validated feeding rules, environmental limits or carrying capacities. It refuses to invent them; each is listed as an [open requirement](docs/technical/OPEN_REQUIREMENTS.md)
-- Detect microplastics itself. Detection results are recorded, not computed
-- Learn on its own. Any change to a rule goes through an approved, versioned governance step
-- Decide for anyone. It supports a decision; a person makes it
+- **Ration 1** breaks a limit, so it is marked RED and never offered.
+- **Ration 2** is recommended, but its AMBER caution and the estimated biomass must be acknowledged before anyone can approve it.
+- **The operator** approves, revises or rejects, always with a reason. The card, the choice and what was actually done go into the farm's append-only **Decision Library**.
 
 ## How it works
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/how-it-works-dark.png">
-    <img src="docs/img/how-it-works-light.png" alt="How AQUA-GRID works in four steps: data and data gate, limits first, then preferences, person decides and the memory keeps it" width="860">
+    <img src="docs/img/how-it-works-light.png" alt="Four steps: data and data gate, limits first, then preferences, the person decides and the memory keeps it" width="900">
   </picture>
 </p>
 
-### Methods in detail
+<details>
+<summary><b>Methods in detail</b></summary>
 
-- **Data gate.** Six checks on every observation (missing, unit, range, timestamp, source quality, cross-variable). Each value keeps its data status: measured, derived, estimated or proxy. An estimated input can be used only if a governance rule allows it, and then the operator must acknowledge it
-- **Limits before preferences.** Environment and Quality return GREEN, AMBER or RED per option; RED removes the option, AMBER keeps it with a caution the operator must acknowledge. Production and Economy compare only what remains, and only through a registered, approved method
-- **Honest gaps.** When a check cannot be made, the result says so (for example *GREEN · PARTIAL — carrying capacity not assessed*). Carrying capacity is never estimated; N/P pressure has no method and is always *unavailable*
-- **Branch-aware lifecycle.** Fourteen states, from draft to closed, including HOLD, re-run on current data, rejection, choice without ranking and external actions
-- **Governance.** Six roles; who must approve depends on the kind of change. Nobody approves their own change; rule sets are versioned and never edited in place
-- **Integrity.** Database triggers refuse edits and deletions of decision records; each audit event carries a hash of the previous one, so a change is detectable. This is an integrity check, not an absolute guarantee: it is not anchored outside the system
-- **Verification.** 119 unit and integration tests (including a property-based test that a RED option is never feasible) and 9 browser tests, run against the server version and the single-file panel
+- **Data gate.** Six checks on every observation: missing, unit, range, timestamp, source quality, cross-variable. Each value keeps its data status (measured, derived, estimated or proxy). An estimated input can be used only if a governance rule allows it, and then the operator must acknowledge it.
+- **Limits before preferences.** Environment and Quality rate each option GREEN, AMBER or RED; RED removes the option, AMBER keeps it with a caution. Production and Economy compare only what remains, and only through a registered, approved method.
+- **Honest gaps.** When a check cannot be made, the result says so, for example *GREEN · PARTIAL — carrying capacity not assessed*. Carrying capacity is never estimated; N/P pressure has no method and is always *unavailable*.
+- **Lifecycle.** Fourteen states from draft to closed, including HOLD, re-run on current data, rejection, choice without ranking and external actions.
+- **Governance.** Six roles; who must approve depends on the kind of change. Nobody approves their own change. Rule sets are versioned and never edited in place.
+- **Integrity.** Database triggers refuse edits and deletions of decision records, and each audit event carries a hash of the previous one, so a change is detectable. This is an integrity check, not an absolute guarantee: the chain is not anchored outside the system.
+- **Verification.** 119 unit and integration tests (including a property-based test that a RED option is never feasible) and 9 browser tests, run against both the server version and the single-file panel.
+</details>
 
-## Try the demo
+## Try it
 
-The demo farm has four cages, each set up to show one kind of outcome.
+Open the [online panel](https://ahmet-selahaddin-topbas.github.io/aqua-grid/). Or, with no internet and no installation: *Code → Download ZIP*, unzip, and double-click **`docs/index.html`**. It is one file and runs entirely in your browser. Your changes stay on your computer; *Reset demo data* in the sidebar starts over.
 
-| Cage | Situation | What the system does |
+The synthetic demo farm has four cages, each set up to show one kind of outcome:
+
+| Cage | Situation | What AQUA-GRID does |
 |---|---|---|
-| **A** | Three feeding rations: one too large, one borderline, one modest | **Recommends** the borderline ration with an AMBER caution; the large one is RED and never offered. Approval needs two acknowledgements |
-| **B** | Dissolved oxygen reading missing | **HOLD.** Add the reading from the action queue, then *re-run with current data*: a new, linked decision; the held one is never edited |
-| **C** | Low dissolved oxygen | **No feasible option.** Nothing is recommended; an external action can be recorded |
-| **D** | No approved way to rank the options | **Feasible, unranked.** The operator may choose with the label *not recommended by AQUA-GRID*, or close without a choice |
+| **A** | Three feeding rations: too large, borderline, modest | Recommends the borderline ration with an AMBER caution. The large one is RED and never offered |
+| **B** | Dissolved oxygen reading missing | Puts the decision on **HOLD**. Add the reading, then re-run: a new, linked decision; the held one is never edited |
+| **C** | Low dissolved oxygen | Finds **no feasible option** and recommends nothing. An external action can be recorded |
+| **D** | No approved way to rank the options | **Feasible, unranked.** The operator may choose, labelled *not recommended by AQUA-GRID*, or close without a choice |
 
-Switch user under *Acting as* (bottom of the sidebar) to see the six roles: a Manager cannot approve a decision; only the Data Steward can approve accepting an estimated input for a decision. The demo also has a microplastic assessment (recorded, no threshold) and two decision areas that are designed but refuse to run.
+Switch user under *Acting as* to see the six roles at work: a Manager cannot approve a decision, and only the Data Steward can allow an estimated input. On any decision, *Download PDF* prints its card; on the Audit trail, *Download data* exports the farm's records with a script that re-checks the hash chain.
 
-## Where things are
+## Status and scope
 
-| Step | Folder or file | What it holds |
+> **A research prototype.** The software is implemented and tested. It is **not scientifically validated, not tested with field data and not ready for operational use**: every threshold, score and value in it is synthetic and exists only to exercise the software.
+
+| It does | It does not |
+|---|---|
+| Check every input and stop on missing critical data | Use real farm data |
+| Apply environmental and quality limits before anything else | Contain validated feeding rules, limits or carrying capacities; each is an [open requirement](docs/technical/OPEN_REQUIREMENTS.md) |
+| Compare options only with an approved method | Detect microplastics itself; the team's detection model is a separate tool and results are only recorded here |
+| Keep every decision, reason and outcome in the Decision Library | Learn on its own; every rule change goes through governance |
+| Export a farm's records and print any decision | Decide for anyone |
+
+## At a glance
+
+| **Domain** | Mediterranean sea-cage aquaculture (European seabass and gilthead seabream) |
+|---|---|
+| **Users** | The farm operator, who decides; the manager, who follows operations, also by phone |
+| **Decision areas** | Feeding (working on demo data) · Microplastic / quality (records assessments) · Value creation and Marine capacity (designed, not yet active) |
+| **Built with** | TypeScript, Fastify, SQLite, React; the same engine also runs as a single HTML file |
+| **Origin** | EU Climate Ideathon 2026 · team FourLeaf · Mersin local final, 3rd of 8 |
+| **Part of** | TOPBASCH Systems Lab · project TB-R02 |
+
+## Read more
+
+| Read | What you get | Time |
 |---|---|---|
-| 1 | `docs/index.html` | The panel: one self-contained file, works offline |
-| 3 | `docs/PROJECT_RECORD.md`, `docs/AQUA-GRID-Project-Record.pdf` | Project history, architecture, capability and validation matrix, limits |
-| 4 | `apps/`, `packages/`, `database/` | The API, the web panel, the decision engine and its parts, the database schema |
-| 4 | `docs/technical/` | How to run and test it, API, data model, implementation status, open requirements, test report |
-| 5 | `AI_USE.md` | How AI tools were used in this project |
-| – | `CITATION.cff`, `NOTICE`, `licenses/` | How to cite; third-party notices and font licences |
+| [Project record](docs/PROJECT_RECORD.md) ([PDF](docs/AQUA-GRID-Project-Record.pdf)) | Where the idea came from, how it changed, what was built, what is validated and what is not | 15 min |
+| [Implementation status](docs/technical/IMPLEMENTATION_STATUS.md) | Every capability and its state, plus the Decision Card checklist | 10 min |
+| [Open requirements](docs/technical/OPEN_REQUIREMENTS.md) | What blocks real-farm use, and what would unblock it | 5 min |
+| [AI_USE.md](AI_USE.md) | How AI tools were used, and who did what | 2 min |
 
-## Try it yourself
+## Run it yourself
 
-**Panel.** Use the [online panel](https://ahmet-selahaddin-topbas.github.io/aqua-grid/), or run it on your own computer: on this page choose *Code → Download ZIP*, unzip it and double-click `docs/index.html` (one file, no server, no installation, works offline). Your changes stay in your browser; *Reset demo data* in the sidebar starts over.
-
-**Full app and tests.** Needs Node.js 22.13 or newer.
+Needs Node.js 22.13 or newer. No API keys, no external service.
 
 ```
 git clone https://github.com/Ahmet-Selahaddin-Topbas/aqua-grid.git
@@ -132,24 +122,18 @@ npm run dev           # API on :4000, panel on http://localhost:5173
 npm test              # 119 tests, about half a minute
 ```
 
-Browser tests, the single-file build, data export and troubleshooting: [docs/technical/INSTALL.md](docs/technical/INSTALL.md).
+Browser tests, building the single-file panel, data export and Windows troubleshooting: [docs/technical/INSTALL.md](docs/technical/INSTALL.md).
 
 <details>
-<summary><b>Full file tree</b></summary>
+<summary><b>Where things are</b></summary>
 
 ```
 aqua-grid/
-├── README.md
-├── AI_USE.md                     how AI tools were used
-├── CHANGELOG.md
-├── CITATION.cff                  how to cite this work
-├── NOTICE · licenses/            third-party notices, font licences
-│
 ├── docs/
 │   ├── index.html                the panel: one self-contained file
 │   ├── PROJECT_RECORD.md         project record (also as PDF)
-│   ├── img/                      images used on this page
-│   └── technical/                install, API, data model, status, requirements, tests
+│   ├── technical/                install, API, data model, status, requirements, tests
+│   └── img/                      images used on this page
 │
 ├── packages/
 │   ├── domain/                   types, contracts, decision-type registry
@@ -164,20 +148,11 @@ aqua-grid/
 │
 ├── database/migrations/          schema and append-only triggers
 ├── e2e/                          browser tests
-└── scripts/                      dev and build helpers
+├── AI_USE.md · CHANGELOG.md · CITATION.cff
+└── NOTICE · licenses/            third-party notices, font licences
 ```
-</details>
 
-<details>
-<summary><b>Technical documents</b></summary>
-
-- [INSTALL.md](docs/technical/INSTALL.md): run, test, build, export, troubleshoot
-- [IMPLEMENTATION_STATUS.md](docs/technical/IMPLEMENTATION_STATUS.md): capability by capability, and the Decision Card checklist
-- [OPEN_REQUIREMENTS.md](docs/technical/OPEN_REQUIREMENTS.md): what blocks real-farm use, and what would unblock it
-- [API.md](docs/technical/API.md) and [openapi.json](docs/technical/openapi.json): the REST API
-- [DATA_MODEL.md](docs/technical/DATA_MODEL.md): tables and append-only rules
-- [TEST_REPORT.md](docs/technical/TEST_REPORT.md): test runs
-- [ADR-001-TECHNOLOGY-STACK.md](docs/technical/ADR-001-TECHNOLOGY-STACK.md): technology choices
+Technical documents: [API](docs/technical/API.md) and [OpenAPI](docs/technical/openapi.json) · [data model](docs/technical/DATA_MODEL.md) · [test report](docs/technical/TEST_REPORT.md) · [technology choices](docs/technical/ADR-001-TECHNOLOGY-STACK.md)
 </details>
 
 <details>
