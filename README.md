@@ -54,7 +54,7 @@ It started as team FourLeaf's entry to the EU Climate Ideathon 2026, where it pl
 This is what the operator sees. Every recommendation arrives as a **Decision Card**: the options, how each one was rated, the data behind it, and the rule set that produced it.
 
 <p align="center">
-  <img src="docs/img/decision-card-focus.png" alt="A Decision Card from the synthetic demo farm: Ration 1 is RED and not feasible, Ration 2 is AMBER and recommended, Ration 3 is GREEN and ranked second; the operator must acknowledge the caution before approving, or revise or reject with a reason" width="860">
+  <img src="docs/img/decision-card.png" alt="A Decision Card from the synthetic demo farm: Ration 1 is RED and not feasible, Ration 2 is AMBER and recommended, Ration 3 is GREEN and ranked second; both acknowledgements are ticked, so the operator can approve Ration 2, or revise or reject it with a reason" width="900">
 </p>
 
 - **Ration 1** breaks a limit, so it is marked RED and never offered.
